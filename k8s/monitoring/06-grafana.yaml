@@ -55,6 +55,8 @@ spec:
               mountPath: /etc/grafana/provisioning/dashboards
             - name: dashboard-json
               mountPath: /var/lib/grafana/dashboards
+            - name: alerting
+              mountPath: /etc/grafana/provisioning/alerting
             - name: grafana-storage
               mountPath: /var/lib/grafana
               subPath: data
@@ -68,6 +70,9 @@ spec:
         - name: dashboard-json
           configMap:
             name: grafana-dashboard-bookstore
+        - name: alerting
+          configMap:
+            name: grafana-alerting
         - name: grafana-storage
           emptyDir: {}
 ---
