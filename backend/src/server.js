@@ -15,6 +15,7 @@ const poolConfig = process.env.DATABASE_URL
       password: process.env.DB_PASSWORD || process.env.POSTGRES_PASSWORD || '',
     };
 const pool = new pg.Pool(poolConfig);
+pool.on('error', (err) => console.error('PostgreSQL pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 
