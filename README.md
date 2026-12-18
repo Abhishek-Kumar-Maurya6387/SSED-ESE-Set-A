@@ -27,7 +27,7 @@
 | **Prometheus** | `monitoring` | http://localhost:30090 | `kubectl port-forward -n monitoring svc/prometheus 9090:9090` -> http://localhost:9090 |
 | **Grafana** (`admin` / `admin`) | `monitoring` | http://localhost:30300 | `kubectl port-forward -n monitoring svc/grafana 3000:3000` -> http://localhost:3000 |
 
-> Note: NodePort `30080` was already allocated to `default/ssed-frontend-svc` on this cluster, so the Bookstore frontend uses `30081`.
+> Note: NodePort `30080` was already allocated to `default/ssed-frontend-svc` on this cluster, and no ingress controller is installed on `docker-desktop`, so `k8s/07-ingress.yaml` is provided for reference while NodePort `30081` (and `kubectl port-forward`) is used to access the frontend.
 
 ---
 
@@ -35,7 +35,7 @@
 
 - `backend/` — Express API (`/api/books`, `/api/orders`, `/health`, `/metrics`), `Dockerfile` (`node:20.18-alpine3.20`, non-root `node` user, `npm install --omit=dev`), `.dockerignore`.
 - `frontend/` — React/Vite UI + `nginx.conf` proxying `/api/` and `/metrics` to `backend.bookstore.svc.cluster.local:3000`, multi-stage `Dockerfile` (`node:20.18-alpine3.20` -> `nginx:1.27.3-alpine`), `.dockerignore`.
-- `k8s/` — Namespace `bookstore`, `ConfigMap`, `Secret` (demo credentials), `PersistentVolumeClaim` (`postgres-pvc`, `1Gi`), PostgreSQL Deployment/Service, Backend Deployment/Service, Frontend Deployment/NodePort Service.
+- `k8s/` — Namespace `bookstore`, `ConfigMap`, `Secret` (demo credentials), `PersistentVolumeClaim` (`postgres-pvc`, `1Gi`), PostgreSQL Deployment/Service, Backend Deployment/Service, Frontend Deployment/NodePort Service, and Ingress (`07-ingress.yaml`).
 - `k8s/monitoring/` — Namespace `monitoring`, Prometheus RBAC/ConfigMap/Deployment/NodePort Service, `kube-state-metrics` RBAC/Deployment/Service, Grafana datasource/dashboard/alerting ConfigMaps, Deployment, and NodePort Service.
 - `prometheus/prometheus.yml` — Prometheus scrape configuration (`bookstore-backend`, `kubernetes-cadvisor`, `kube-state-metrics`, `prometheus`).
 - `grafana/online-bookstore-dashboard.json` — Exported Grafana dashboard (`Online Bookstore Monitoring`).
