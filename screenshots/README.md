@@ -8,6 +8,6 @@ Save the following screenshots in this directory (`./screenshots/`) before submi
 4. `04-prometheus-targets.png` — Prometheus UI (`http://localhost:30090/targets`) showing `bookstore-backend`, `kubernetes-cadvisor`, `kube-state-metrics`, and `prometheus` all `UP`.
 5. `05-promql-query1.png` — Prometheus UI executing `sum(rate(http_requests_total[5m]))`.
 6. `06-promql-query2.png` — Prometheus UI executing `sum by (status_code) (http_requests_total)`.
-7. `07-promql-query3.png` — Prometheus UI executing `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore"}[5m]))`.
+7. `07-promql-query3.png` — Prometheus UI executing `sum(rate(container_cpu_usage_seconds_total{id="/kubepods"}[5m]))`.
 8. `08-grafana-dashboard.png` — Grafana UI (`http://localhost:30300`) showing `"Online Bookstore Monitoring"` with all 4 panels populated.
 9. `09-grafana-alert-rule.png` — Grafana Alerting UI (`http://localhost:30300/alerting/list`) showing `"Bookstore High 5xx Error Rate"` rule and state (`Pending` / `Firing`).

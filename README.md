@@ -116,12 +116,12 @@ curl -sS http://localhost:30090/api/v1/targets
    ```
    Aggregates cumulative HTTP request counts grouped by HTTP `status_code` (`200`, `201`, `500`, etc.) to show total successes vs. errors.
 
-3. **CPU usage for containers in the `bookstore` namespace**
+3. **CPU usage for containers (cgroup `id="/kubepods"`)**
    ```promql
-   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   sum(rate(container_cpu_usage_seconds_total{id="/kubepods"}[5m]))
    ```
-   Measures CPU cores/second consumed by containers in the `bookstore` namespace over 5 minutes.
-   > **Docker Desktop Note:** On Kubernetes v1.36.1 (`docker-desktop`) with containerd/cgroups v2, kubelet `/metrics/cadvisor` emits pod-level cgroup series (`namespace="bookstore"`, `pod="..."`) without a `container` label, so filtering `container!=""` returns empty. Removing the `container` filter (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore"}[5m]))`) returns namespace CPU usage, and filtering `pod=~"backend-.*"` isolates backend CPU usage in Grafana.
+   Measures container CPU usage in cores/second over a 5-minute window from kubelet cAdvisor metrics.
+   > **Docker Desktop Note:** On this Docker Desktop cluster, kubelet's cAdvisor `container_cpu_usage_seconds_total` series do not expose `namespace`, `pod`, or `container` labels (only `id`, `instance`, `job`, `cpu`, and node labels), so filtering by `namespace="bookstore"` returns empty; the `id="/kubepods"` filter uses the cgroup `id` label instead. Backend-specific CPU usage in Grafana is shown from the backend application's own `process_cpu_seconds_total` metric (`job="bookstore-backend"`).
 
 ---
 
@@ -130,7 +130,7 @@ curl -sS http://localhost:30090/api/v1/targets
 - **Dashboard:** `Online Bookstore Monitoring` (auto-provisioned, also stored in `grafana/online-bookstore-dashboard.json`)
   1. **HTTP Request Rate Over Time** (`sum(rate(http_requests_total[5m]))`)
   2. **HTTP Requests by Status Code** (`sum by (status_code) (http_requests_total)`)
-  3. **Backend CPU Usage** (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", pod=~"backend-.*"}[5m]))`)
+  3. **Backend CPU Usage** (`sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m]))`)
   4. **Backend Pod Readiness** (`sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})`)
 
 - **Alert Rule:** `Bookstore High 5xx Error Rate` (provisioned via `grafana/alerting.yaml` -> `Alerting -> Alert rules -> Bookstore -> bookstore-alerts`)
@@ -175,6 +175,6 @@ Take the following manual UI screenshots and save them in `./screenshots/`:
 4. `04-prometheus-targets.png` — Prometheus UI (`http://localhost:30090/targets`) showing all targets `UP`.
 5. `05-promql-query1.png` — Prometheus Graph/Table for `sum(rate(http_requests_total[5m]))`.
 6. `06-promql-query2.png` — Prometheus Graph/Table for `sum by (status_code) (http_requests_total)`.
-7. `07-promql-query3.png` — Prometheus Graph/Table for `container_cpu_usage_seconds_total{namespace="bookstore"}`.
+7. `07-promql-query3.png` — Prometheus Graph/Table for `sum(rate(container_cpu_usage_seconds_total{id="/kubepods"}[5m]))`.
 8. `08-grafana-dashboard.png` — Grafana UI (`http://localhost:30300`) showing `"Online Bookstore Monitoring"` with all 4 panels populated.
 9. `09-grafana-alert-rule.png` — Grafana Alerting (`http://localhost:30300/alerting/list`) showing `"Bookstore High 5xx Error Rate"` configuration and Pending/Firing state during test.
